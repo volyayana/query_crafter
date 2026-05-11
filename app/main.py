@@ -1,7 +1,6 @@
 import logging
 
-import sqlalchemy
-from fastapi import FastAPI, HTTPException, Body
+from fastapi import FastAPI, HTTPException
 import uvicorn
 from sqlalchemy import MetaData, Inspector
 from sqlalchemy.orm import Session
@@ -91,42 +90,6 @@ def generate_data(payload: list[models.GeneratePayload]):
 
     return {
         "Total rows in tables": result,
-    }
-
-
-@app.post("/create_tables_leetcode")
-def create_tables_leetcode(sql: str = Body(..., media_type="text/plain")):
-    table_list = []
-    try:
-        with engine.connect() as connection:
-            try:
-                for statement in sql.split("\n"):
-                    if not any(
-                        keyword in statement.upper()
-                        for keyword in ["CREATE TABLE", "TRUNCATE TABLE", "INSERT INTO"]
-                    ):
-                        continue
-                    if statement.upper().startswith("CREATE TABLE IF NOT EXISTS"):
-                        table_name = statement.split()[5]
-                        table_list.append(table_name)
-                    elif statement.upper().startswith("CREATE TABLE"):
-                        table_name = statement.split()[2]
-                        table_list.append(table_name)
-                    connection.execute(sqlalchemy.text(statement))
-                connection.commit()
-            except Exception as e:
-                connection.rollback()
-                logger.error("Error executing SQL statements: {}".format(e))
-                raise HTTPException(500, "Error executing SQL statements: {}".format(e))
-        db_metadata.clear()
-        db_metadata.reflect(engine)
-    except Exception as e:
-        logger.error("Database connection error: {}".format(e))
-        raise HTTPException(500, "Database connection error: {}".format(e))
-
-    return {
-        "message": "LeetCode tables created successfully",
-        "tables": table_list,
     }
 
 
