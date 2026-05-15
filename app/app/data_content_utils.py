@@ -1,6 +1,7 @@
 import logging
 
 import random
+import uuid
 from collections import defaultdict
 from datetime import timedelta
 from typing import List
@@ -26,6 +27,10 @@ def generate_single_value(field, fake: Faker, settings: Settings):
         return fake.email()[: field.type.length]
     elif isinstance(field.type, sqlalchemy.types.Date):
         return fake.date()
+    elif isinstance(field.type, sqlalchemy.types.Boolean):
+        return random.choice([True, False])
+    elif isinstance(field.type, sqlalchemy.types.TIMESTAMP):
+        return fake.date_time()
     elif isinstance(field.type, sqlalchemy.types.Float):
         return round(
             random.uniform(settings.min_float, settings.max_float),
@@ -37,6 +42,8 @@ def generate_single_value(field, fake: Faker, settings: Settings):
         )
         result = " ".join(fake.words(nb=word_count))[: field.type.length]
         return result
+    elif isinstance(field.type, sqlalchemy.types.UUID):
+        return str(uuid.uuid4())
 
     result = (
         fake.word()[: field.type.length]

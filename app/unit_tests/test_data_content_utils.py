@@ -48,6 +48,32 @@ def test_generate_single_value_multistring(faker, get_settings):
     assert type(result_value) is str
 
 
+def test_generate_single_value_boolean(faker, get_settings):
+    from app.data_content_utils import generate_single_value
+
+    field = sqlalchemy.Column("test", sqlalchemy.types.Boolean)
+    result_value = generate_single_value(field, faker, get_settings)
+    assert type(result_value) is bool
+
+
+def test_generate_single_value_timestamp(faker, get_settings):
+    from app.data_content_utils import generate_single_value
+
+    field = sqlalchemy.Column("test", sqlalchemy.types.TIMESTAMP)
+    result_value = generate_single_value(field, faker, get_settings)
+    assert type(result_value) is datetime
+
+
+def test_generate_single_value_uuid(faker, get_settings):
+    from app.data_content_utils import generate_single_value
+
+    field = sqlalchemy.Column("test", sqlalchemy.types.UUID)
+    result_value = generate_single_value(field, faker, get_settings)
+    assert type(result_value) is str
+    assert len(result_value.split("-")) == 5
+    assert all(len(part) in [8, 4, 4, 4, 12] for part in result_value.split("-"))
+
+
 def test_generate_values_success(faker, get_settings):
     from app.data_content_utils import generate_values
 
