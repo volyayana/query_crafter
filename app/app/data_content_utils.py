@@ -3,7 +3,7 @@ import logging
 import random
 import uuid
 from collections import defaultdict
-from datetime import timedelta
+from datetime import timedelta, timezone
 from typing import List
 from faker import Faker
 import sqlalchemy
@@ -29,6 +29,9 @@ def generate_single_value(field, fake: Faker, settings: Settings):
         return fake.date()
     elif isinstance(field.type, sqlalchemy.types.Boolean):
         return random.choice([True, False])
+    elif isinstance(field.type, sqlalchemy.types.TIMESTAMP) and field.type.timezone:
+        # UTC timezone is used for timestamptz
+        return fake.date_time(tzinfo=timezone.utc)
     elif isinstance(field.type, sqlalchemy.types.TIMESTAMP):
         return fake.date_time()
     elif isinstance(field.type, sqlalchemy.types.Float):

@@ -15,6 +15,8 @@ class FieldType(str, Enum):
     email = "email"
     date = "date"
     float = "float"
+    timestamp = "timestamp"
+    timestamptz = "timestamptz"
 
     @classmethod
     def _missing_(cls, value):

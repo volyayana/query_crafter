@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Float,
     Date,
+    TIMESTAMP,
     Boolean,
     Text,
 )
@@ -48,6 +49,8 @@ def get_columns_definition(fields: List[Field], settings: Settings) -> list[Colu
         "string": String(settings.string_length),
         "float": Float,
         "date": Date,
+        "timestamp": TIMESTAMP,
+        "timestamptz": TIMESTAMP(timezone=True),
         "boolean": Boolean,
         "text": Text,
     }

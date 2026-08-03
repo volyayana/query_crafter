@@ -64,6 +64,15 @@ def test_generate_single_value_timestamp(faker, get_settings):
     assert type(result_value) is datetime
 
 
+def test_generate_single_value_timestamptz(faker, get_settings):
+    from app.data_content_utils import generate_single_value
+
+    field = sqlalchemy.Column("test", sqlalchemy.types.TIMESTAMP(timezone=True))
+    result_value = generate_single_value(field, faker, get_settings)
+    assert type(result_value) is datetime
+    assert result_value.tzinfo is not None
+
+
 def test_generate_single_value_uuid(faker, get_settings):
     from app.data_content_utils import generate_single_value
 
